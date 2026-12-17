@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missing Work Notices</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="screen-only">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-kicker">MISSING WORK</div>
+      <h1>Notices</h1>
+    </div>
+    <p class="privacy">Your Synergy PDF is read right here in this browser tab. Nothing is uploaded, and no student information is saved. Close the tab and it's gone.</p>
+  </header>
+
+  <main>
+    <section class="card" id="step-load">
+      <h2><span class="step">1</span> Load the Synergy report</h2>
+      <p class="hint">In Synergy, run <b>Student Missing Assignments Report</b> as a PDF (one class or all classes). Then drop it here.</p>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
+        <span class="drop-big">Drop PDF here</span>
+        <span class="drop-small">or click to choose a file</span>
+      </label>
+      <p id="load-status" class="status"></p>
+    </section>
+
+    <section class="card" id="step-dates">
+      <h2><span class="step">2</span> Which dates?</h2>
+      <div class="row">
+        <label>Range
+          <select id="range-select"></select>
+        </label>
+        <label>From <input type="date" id="range-start"></label>
+        <label>To (last day to turn in) <input type="date" id="range-end"></label>
+      </div>
+      <p class="hint">Only work <b>due</b> inside this range shows up. The "To" date is printed on the slips as the turn-in deadline.</p>
+      <details class="sub">
+        <summary>Edit quarter dates</summary>
+        <table class="qtable" id="quarter-table"></table>
+        <p class="hint">Saved on this computer. Update them once a year.</p>
+      </details>
+    </section>
+
+    <section class="card hidden" id="step-classes">
+      <h2><span class="step">3</span> Classes</h2>
+      <p class="hint">Synergy's class labels are odd, so name each one. Names are remembered on this computer. Uncheck a class to leave it out.</p>
+      <div id="class-list"></div>
+    </section>
+
+    <section class="card hidden" id="step-assign">
+      <h2><span class="step">4</span> Assignments to include</h2>
+      <p class="hint">Uncheck anything you've excused or dropped (it's removed for every student). Items Synergy files as Tests/Essays/Projects get a <span class="tag-demo">TEST</span> tag.</p>
+      <div class="row small">
+        <button type="button" id="assign-all">Check all</button>
+        <button type="button" id="assign-none">Uncheck all</button>
+      </div>
+      <div id="assign-list"></div>
+    </section>
+
+    <section class="card hidden" id="step-print">
+      <h2><span class="step">5</span> Print</h2>
+      <div class="opts">
+        <label><input type="checkbox" id="opt-firstlast" checked> Show names as First Last (Synergy lists Last, First)</label>
+        <label><input type="checkbox" id="opt-summary"> Add a teacher summary page for each class</label>
+        <label><input type="checkbox" id="opt-newpage" checked> Start each class on a new page</label>
+      </div>
+      <div class="row">
+        <label class="grow">Reminder line on every slip
+          <input type="text" id="opt-footer">
+        </label>
+      </div>
+      <div class="row">
+        <label>Classroom seal (optional)
+          <input type="file" id="seal-file" accept="image/*">
+        </label>
+        <img id="seal-preview" alt="" class="seal-preview hidden">
+        <button type="button" id="seal-clear" class="hidden">Remove seal</button>
+      </div>
+      <p id="print-summary" class="status"></p>
+      <div class="row">
+        <button type="button" class="primary" id="print-btn">Print slips</button>
+      </div>
+      <p class="hint">In the print box, keep <b>Background graphics</b> turned on so the dark bars print.</p>
+    </section>
+
+    <section class="card hidden" id="step-debug">
+      <details>
+        <summary>Show what the app read</summary>
+        <p class="hint">Use this if a name, period, or assignment looks wrong. Tell Claude <i>what</i> went wrong (for example "names came out blank"), not the student info.</p>
+        <div id="debug"></div>
+      </details>
+    </section>
+
+    <section id="preview-wrap" class="hidden">
+      <h2 class="preview-title">Preview</h2>
+      <div id="preview-holder"></div>
+    </section>
+  </main>
+</div>
+
+<div id="print-root"></div>
+
+<script src="vendor/pdf.min.js"></script>
+<script src="parser.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
