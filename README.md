@@ -27,5 +27,9 @@ Open "Show what the app read" at the bottom. It lists what the app found on each
 When asking for a fix, describe the problem (for example "names came out blank" or
 "assignments are missing their titles") without pasting student information.
 
+## Slip sizes
+Slips are half a page (two per sheet, cut across the middle). Text starts at 14pt and can shrink to 12pt to fit.
+If a list still won't fit, that student gets a full page (two columns if needed).
+
 ## Each new school year
 Open "Edit quarter dates" in step 2 and fill in the new dates.

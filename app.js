@@ -226,9 +226,8 @@
   }
 
   /* ---------------- slips ---------------- */
-  function slip(s, rng) {
+  function slip(s, rng, twoCol) {
     const n = s.shown.length;
-    const wide = n > 9, huge = n > 40;
     const rowsOf = list => el('table', null,
       el('thead', null, el('tr', null, el('th', { text: '' }), el('th', { text: 'DUE' }), el('th', { text: 'ASSIGNMENT' }))),
       el('tbody', null, list.map(r => {
@@ -239,16 +238,16 @@
           el('td', null, r.assignment, isTest(r) ? ' ' : '', isTest(r) ? el('span', { class: 'tag', text: 'TEST' }) : ''));
       })));
     let body;
-    if (wide) {
+    if (twoCol) {
       const half = Math.ceil(n / 2);
-      body = el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:.2in' }, rowsOf(s.shown.slice(0, half)), rowsOf(s.shown.slice(half)));
-    } else body = rowsOf(s.shown);
+      body = el('div', { class: 'slip-body two' }, rowsOf(s.shown.slice(0, half)), rowsOf(s.shown.slice(half)));
+    } else body = el('div', { class: 'slip-body' }, rowsOf(s.shown));
     const meta = [className(s.course), rng.label].filter(Boolean).join(' · ');
     const scope = rng.label ? 'this quarter' : '';
     const deadline = rng.end
       ? el('div', null, 'Full credit if turned in by ', el('b', { text: longDate(rng.end) }), '.')
       : null;
-    return el('div', { class: 'slip' + (wide ? ' wide' : '') + (huge ? ' huge' : '') },
+    const node = el('div', { class: 'slip' },
       el('div', { class: 'slip-head' },
         el('div', null,
           el('div', { class: 'slip-kicker', text: 'MISSING WORK NOTICE' }),
@@ -262,6 +261,32 @@
         el('span', { class: 'chip-note', text: 'Check off each one as you turn it in.' })),
       body,
       el('div', { class: 'slip-foot' }, deadline, S.footer ? el('div', { text: S.footer }) : null));
+    node._student = s; node._rng = rng;
+    return node;
+  }
+
+  /* Fit each slip: half page at 14pt down to 12pt, then full page (one column, then two), then let it run onto more pages. */
+  const MAX_PT = 14, MIN_PT = 12;
+  const overflows = n => { const b = n.querySelector('.slip-body'); return n.scrollHeight > n.clientHeight + 1 || (b && b.scrollHeight > b.clientHeight + 1); };
+  function tryFit(node, cls) {
+    node.classList.remove('full', 'huge');
+    if (cls) node.classList.add(cls);
+    for (let pt = MAX_PT; pt >= MIN_PT; pt -= 0.5) {
+      node.style.setProperty('--fs', pt + 'pt');
+      if (!overflows(node)) return true;
+    }
+    return false;
+  }
+  function fitSlips(sheet) {
+    sheet.querySelectorAll('.slip').forEach(node => {
+      if (tryFit(node, null)) return;
+      if (tryFit(node, 'full')) return;
+      const two = slip(node._student, node._rng, true);
+      node.replaceWith(two);
+      if (tryFit(two, 'full')) return;
+      two.classList.remove('full'); two.classList.add('full', 'huge');
+      two.style.setProperty('--fs', MIN_PT + 'pt');
+    });
   }
   function summaryPage(cls, list, rng) {
     const withWork = list.filter(s => s.shown.length);
@@ -322,9 +347,9 @@
     $('seal-clear').onclick = () => { S.seal = ''; save(); showSeal(); refreshOutputs(); $('seal-file').value = ''; };
     showSeal();
     $('print-btn').onclick = () => {
-      const { sheet, slips } = buildSheet();
-      if (!slips && !S.summary) { $('print-summary').textContent = 'Nothing to print. No missing work in this range.'; return; }
-      const root = $('print-root'); root.innerHTML = ''; root.append(sheet);
+      const sheet = document.querySelector('#preview-holder .sheet');
+      if (!sheet || !sheet.children.length) { $('print-summary').textContent = 'Nothing to print. No missing work in this range.'; return; }
+      const root = $('print-root'); root.innerHTML = ''; root.append(sheet.cloneNode(true));
       window.print();
     };
   }
@@ -348,7 +373,7 @@
   function refreshOutputs() {
     if (!students.length) return;
     const { sheet, slips, data } = buildSheet();
-    const holder = $('preview-holder'); holder.innerHTML = ''; holder.append(sheet);
+    const holder = $('preview-holder'); holder.innerHTML = ''; holder.append(sheet); fitSlips(sheet);
     const clear = data.filter(s => !s.shown.length).length;
     const items = data.reduce((a, s) => a + s.shown.length, 0);
     $('print-summary').textContent = `${slips} slip${slips === 1 ? '' : 's'} · ${items} missing item${items === 1 ? '' : 's'}` + (clear ? ` · ${clear} student${clear === 1 ? '' : 's'} caught up for these dates` : '');
